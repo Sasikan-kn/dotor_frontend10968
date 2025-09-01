@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glaucoma Care Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #324047;
+            --secondary: #00CECE;
+            --secondary-dark: #00A8A8;
+            --accent: #EFEFEF;
+            --white: #ffffff;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --light: #f8f9fa;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --info: #3498db;
+            --shadow: 0 8px 25px rgba(50, 64, 71, 0.1);
+            --shadow-lg: 0 15px 35px rgba(50, 64, 71, 0.15);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--accent) 0%, #d4e6f1 50%, #a8d8ea 100%);
+            background-attachment: fixed;
+            color: var(--dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .toast {
+            background: var(--white);
+            border: 1px solid rgba(50, 64, 71, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 320px;
+            transform: translateX(400px);
+            transition: var(--transition);
+            border-left: 4px solid;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.toast-success {
+            border-left-color: var(--success);
+        }
+
+        .toast.toast-error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.toast-info {
+            border-left-color: var(--info);
+        }
+
+        .toast-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .toast-success .toast-icon {
+            background: var(--success);
+        }
+
+        .toast-error .toast-icon {
+            background: var(--danger);
+        }
+
+        .toast-info .toast-icon {
+            background: var(--info);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toast-close:hover {
+            background: var(--accent);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--white), var(--accent));
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(50, 64, 71, 0.1);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .header-content {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .datetime {
+            background: var(--white);
+            border: 1px solid rgba(50, 64, 71, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1.25rem;
+            color: var(--dark);
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Main Container */
+        .main-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 2rem;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            background: linear-gradient(135deg, var(--white), var(--accent));
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(50, 64, 71, 0.1);
+        }
+
+        .quick-actions-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .quick-action-card {
+            background: var(--white);
+            border: 2px solid rgba(50, 64, 71, 0.1);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(50, 64, 71, 0.08);
+        }
+
+        .quick-action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .quick-action-card:hover {
+            color: var(--white);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--secondary);
+        }
+
+        .quick-action-card:hover::before {
+            left: 0;
+        }
+
+        .action-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .quick-action-card:hover .action-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .action-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-description {
+            font-size: 1rem;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        /* Stats Grid */
+        .stats-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--white), var(--accent));
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            border: 1px solid rgba(50, 64, 71, 0.1);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-trend {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        /* Recent Activity */
+        .activity-card {
+            background: linear-gradient(135deg, var(--white), var(--accent));
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(50, 64, 71, 0.1);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            padding: 2rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .card-body {
+            padding: 2rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--secondary);
+            box-shadow: 0 4px 15px rgba(50, 64, 71, 0.05);
+            transition: var(--transition);
+        }
+
+        .activity-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(50, 64, 71, 0.1);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .activity-title {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .activity-time {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .activity-description {
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* Right Sidebar */
+        .sidebar-widgets {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .widget {
+            background: linear-gradient(135deg, var(--white), var(--accent));
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(50, 64, 71, 0.1);
+            overflow: hidden;
+        }
+
+        .widget-header {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            color: var(--white);
+            padding: 1.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .widget-body {
+            padding: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Alert Items */
+        .alert-item {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+            box-shadow: 0 2px 8px rgba(50, 64, 71, 0.05);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .alert-item:hover {
+            transform: translateX(5px);
+        }
+
+        .alert-high { border-color: var(--danger); }
+        .alert-medium { border-color: var(--warning); }
+        .alert-low { border-color: var(--info); }
+
+        .alert-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-detail {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .alert-time {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Appointment Items */
+        .appointment-item {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--info);
+            box-shadow: 0 2px 8px rgba(50, 64, 71, 0.05);
+            transition: var(--transition);
+        }
+
+        .appointment-item:hover {
+            transform: translateX(5px);
+        }
+
+        .appointment-patient {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .appointment-details {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Loading and Empty States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+            color: var(--secondary);
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: var(--radius-sm);
+            margin: 1rem 0;
+        }
+
+        .error-state i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Debug Button */
+        .debug-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 9999;
+            box-shadow: var(--shadow);
+        }
+
+        .debug-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1600px) {
+            .quick-actions-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .sidebar-widgets {
+                flex-direction: row;
+                gap: 2rem;
+            }
+            
+            .widget {
+                flex: 1;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 0 1rem;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .sidebar-widgets {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .action-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+
+            .stat-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+
+            .action-title {
+                font-size: 1.1rem;
+            }
+
+            .action-description {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 0.5rem;
+            }
+
+            .header-content {
+                padding: 0 0.5rem;
+            }
+
+            .quick-actions {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .quick-action-card {
+                padding: 1.5rem;
+            }
+
+            .stat-card {
+                padding: 1.5rem;
+            }
+
+            .toast {
+                min-width: auto;
+                margin: 0 1rem;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Debug Button -->
+    <button class="debug-btn" id="debugBtn" onclick="runDebugTests()">
+        <i class="fas fa-bug"></i> Debug API
+    </button>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <i class="fas fa-eye"></i>
+                <span>Glaucoma Care System</span>
+            </a>
+            <div class="header-info">
+                <div class="datetime" id="currentDateTime"></div>
+                <div class="user-info">
+                    <i class="fas fa-user-md"></i>
+                    <span id="doctorName">โหลดข้อมูล...</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    ออกจากระบบ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h2 class="quick-actions-title">
+                <i class="fas fa-bolt"></i>
+                เมนูหลัก - เลือกระบบที่ต้องการ
+            </h2>
+            <div class="quick-actions-grid">
+                <a href="#" class="quick-action-card" onclick="navigateToPatients()">
+                    <div class="action-icon" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="action-title">จัดการผู้ป่วย</h3>
+                    <p class="action-description">รายชื่อผู้ป่วย, เพิ่มผู้ป่วยใหม่, ค้นหาข้อมูล, จัดการโปรไฟล์</p>
+                </a>
+
+                <a href="#" class="quick-action-card" onclick="navigateToTreatment()">
+                    <div class="action-icon" style="background: linear-gradient(135deg, var(--success), #229954);">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3 class="action-title">การรักษาและติดตาม</h3>
+                    <p class="action-description">บันทึกการรักษา, คำแนะนำแพทย์, ประวัติการรักษา, ติดตามผล</p>
+                </a>
+
+                <a href="#" class="quick-action-card" onclick="navigateToMonitoring()">
+                    <div class="action-icon" style="background: linear-gradient(135deg, var(--info), #2874a6);">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3 class="action-title">ระบบติดตาม</h3>
+                    <p class="action-description">ติดตาม IOP, การใช้ยา, การผ่าตัด Laser, ระบบแจ้งเตือน</p>
+                </a>
+
+                <a href="#" class="quick-action-card" onclick="navigateToDiagnostic()">
+                    <div class="action-icon" style="background: linear-gradient(135deg, var(--warning), #e67e22);">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+                    <h3 class="action-title">เครื่องมือการตรวจ</h3>
+                    <p class="action-description">ผล OCT, ผล CTVF, เปรียบเทียบผลตรวจ, จัดการไฟล์ PDF</p>
+                </a>
+
+                <a href="#" class="quick-action-card" onclick="navigateToAppointments()">
+                        <div class="action-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                          <i class="fas fa-calendar-alt"></i>
+                     </div>
+                    <h3 class="action-title">การจัดการนัดหมาย</h3>
+                    <p class="action-description">จัดการนัดหมายผู้ป่วย, กำหนดเวลา, ส่งการแจ้งเตือน, สถิติการนัดหมาย</p>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <h2 class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                ภาพรวมข้อมูลทั้งหมด
+            </h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number" id="total-patients">0</div>
+                    <div class="stat-label">ผู้ป่วยทั้งหมด</div>
+                    <div class="stat-trend" style="color: var(--success);">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>ดูแลผู้ป่วยภายใต้การรักษา</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--danger), #c0392b);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-number" id="alert-patients">0</div>
+                    <div class="stat-label">การแจ้งเตือน</div>
+                    <div class="stat-trend" style="color: var(--danger);">
+                        <i class="fas fa-bell"></i>
+                        <span>ต้องติดตามด่วน</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--info), #3498db);">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-number" id="today-appointments">0</div>
+                    <div class="stat-label">นัดหมายที่กำลังมาถึง</div>
+                    <div class="stat-trend" style="color: var(--info);">
+                        <i class="fas fa-clock"></i>
+                        <span>ใน 7 วันข้างหน้า</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--warning), #e67e22);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number" id="high-iop-count">0</div>
+                    <div class="stat-label">IOP สูงเดือนที่แล้ว</div>
+                    <div class="stat-trend" style="color: var(--warning);">
+                        <i class="fas fa-eye"></i>
+                        <span>>21 mmHg</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Recent Activity -->
+            <div class="activity-card">
+                <div class="card-header">
+                    <i class="fas fa-clock"></i>
+                    กิจกรรมล่าสุด
+                </div>
+                <div class="card-body" id="recentActivity">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        กำลังโหลดข้อมูล...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="sidebar-widgets">
+                <!-- Alerts Widget -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <i class="fas fa-bell"></i>
+                        การแจ้งเตือนด่วน
+                    </div>
+                    <div class="widget-body" id="alertsContainer">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            กำลังโหลด...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Appointments -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <i class="fas fa-calendar-alt"></i>
+                        นัดหมายที่กำลังมาถึง
+                    </div>
+                    <div class="widget-body" id="appointmentsContainer">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            กำลังโหลด...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:3000/api';
+        
+        // Debug flag
+        let isDebugMode = true;
+        
+        // Toast Notification System
+        function showToast(message, type = 'info', duration = 5000) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icons = {
+                success: 'fas fa-check',
+                error: 'fas fa-times',
+                info: 'fas fa-info'
+            };
+
+            const titles = {
+                success: 'สำเร็จ',
+                error: 'เกิดข้อผิดพลาด',
+                info: 'แจ้งเตือน'
+            };
+            
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="${icons[type]}"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${titles[type]}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="closeToast(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // Auto hide
+            setTimeout(() => {
+                closeToast(toast.querySelector('.toast-close'));
+            }, duration);
+        }
+
+        function closeToast(button) {
+            const toast = button.closest('.toast');
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }
+
+        // Enhanced API Helper Functions
+        async function apiCall(endpoint, options = {}) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+            
+            try {
+                const token = getAuthToken();
+                if (!token) {
+                    throw new Error('ไม่พบ Token การเข้าสู่ระบบ');
+                }
+
+                console.log(`🔄 API Call: ${API_BASE_URL}${endpoint}`);
+
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    signal: controller.signal,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                clearTimeout(timeoutId);
+                
+                console.log(`📡 Response: ${response.status} ${response.statusText}`);
+                
+                if (response.status === 401) {
+                    console.error('❌ Unauthorized - token expired');
+                    showToast('เซสชันหมดอายุ กำลังเข้าสู่หน้าเข้าสู่ระบบ', 'error');
+                    setTimeout(() => logout(), 2000);
+                    return null;
+                }
+                
+                if (response.status === 500) {
+                    let errorDetails = 'Internal Server Error';
+                    try {
+                        const errorText = await response.text();
+                        console.error(`🚨 Server Error:`, errorText);
+                        // แสดงข้อความ error ที่เป็นมิตรกับผู้ใช้
+                        if (errorText.includes('Table') && errorText.includes("doesn't exist")) {
+                            throw new Error('ตารางข้อมูลยังไม่พร้อม กรุณาติดต่อผู้ดูแลระบบ');
+                        }
+                        throw new Error('เซิร์ฟเวอร์มีปัญหา กรุณาลองใหม่ภายหลัง');
+                    } catch (e) {
+                        throw new Error('เซิร์ฟเวอร์มีปัญหา กรุณาลองใหม่ภายหลัง');
+                    }
+                }
+                
+                if (!response.ok) {
+                    let errorText = `HTTP ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorText = errorData.error || errorText;
+                    } catch (e) {
+                        // ignore parsing error
+                    }
+                    throw new Error(errorText);
+                }
+                
+                const data = await response.json();
+                console.log(`✅ API Success:`, data);
+                return data;
+                
+            } catch (error) {
+                clearTimeout(timeoutId);
+                console.error('❌ API call failed:', error);
+                
+                if (error.name === 'AbortError') {
+                    throw new Error('การเชื่อมต่อหมดเวลา กรุณาลองใหม่');
+                }
+                
+                if (error.message.includes('Failed to fetch') || error.name === 'TypeError') {
+                    throw new Error('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่');
+                }
+                
+                throw error;
+            }
+        }
+
+        // Authentication functions
+        function getAuthToken() {
+            return localStorage.getItem('authToken');
+        }
+
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('doctorData');
+            showToast('ออกจากระบบแล้ว', 'info');
+            setTimeout(() => {
+                window.location.href = 'doctor-login.html';
+            }, 1000);
+        }
+
+        function checkAuth() {
+            const token = getAuthToken();
+            if (!token) {
+                console.error('❌ No auth token found');
+                showToast('กรุณาเข้าสู่ระบบ', 'error');
+                setTimeout(() => logout(), 2000);
+                return false;
+            }
+            console.log('✅ Auth token found');
+            return true;
+        }
+
+        // Navigation functions
+        function navigateToPatients() {
+            showToast('กำลังไปหน้าจัดการผู้ป่วย...', 'info', 2000);
+            setTimeout(() => {
+                window.location.href = 'patient-management.html';
+            }, 1000);
+        }
+
+        function navigateToTreatment() {
+            showToast('กำลังไปหน้าการรักษา...', 'info', 2000);
+            setTimeout(() => {
+                window.location.href = 'treatment-management.html';
+            }, 1000);
+        }
+
+        function navigateToMonitoring() {
+            showToast('กำลังไปหน้าระบบติดตาม...', 'info', 2000);
+            setTimeout(() => {
+                window.location.href = 'monitoring-system.html';
+            }, 1000);
+        }
+
+        function navigateToDiagnostic() {
+            showToast('กำลังไปหน้าเครื่องมือการตรวจ...', 'info', 2000);
+            setTimeout(() => {
+                window.location.href = 'diagnostic-tools.html';
+            }, 1000);
+        }
+
+        // Load Doctor Profile
+        async function loadDoctorProfile() {
+            try {
+                console.log('👨‍⚕️ Loading doctor profile...');
+                const profile = await apiCall('/doctors/profile');
+                
+                if (profile) {
+                    console.log('✅ Doctor profile loaded:', profile);
+                    const doctorName = `${profile.first_name} ${profile.last_name}`;
+                    document.getElementById('doctorName').textContent = doctorName;
+                    localStorage.setItem('doctorData', JSON.stringify(profile));
+                    return profile;
+                } else {
+                    throw new Error('ไม่ได้รับข้อมูลโปรไฟล์');
+                }
+            } catch (error) {
+                console.error('❌ Failed to load doctor profile:', error);
+                document.getElementById('doctorName').textContent = 'ไม่สามารถโหลดข้อมูลได้';
+                
+                // ลองใช้ข้อมูลที่เก็บไว้ใน localStorage
+                const savedDoctorData = localStorage.getItem('doctorData');
+                if (savedDoctorData) {
+                    try {
+                        const savedProfile = JSON.parse(savedDoctorData);
+                        document.getElementById('doctorName').textContent = `${savedProfile.first_name} ${savedProfile.last_name}`;
+                        showToast('ใช้ข้อมูลหมอที่บันทึกไว้', 'info');
+                        return savedProfile;
+                    } catch (e) {
+                        console.error('Failed to parse saved doctor data');
+                    }
+                }
+                
+                showToast('ไม่สามารถโหลดข้อมูลแพทย์ได้', 'error');
+                throw error;
+            }
+        }
+
+        // Load Dashboard Statistics - ปรับปรุงให้จัดการกับข้อมูลว่างได้ดีขึ้น
+        async function loadDashboardStats() {
+            try {
+                console.log('📊 Loading dashboard stats...');
+                const stats = await apiCall('/dashboard/stats');
+                
+                if (stats) {
+                    console.log('✅ Dashboard stats loaded:', stats);
+                    
+                    // Animate numbers
+                    animateNumber('total-patients', stats.totalPatients || 0);
+                    animateNumber('alert-patients', stats.pendingAlerts || 0);
+                    animateNumber('today-appointments', stats.todayAppointments || 0);
+                    animateNumber('high-iop-count', stats.highIOPCount || 0);
+                    
+                    // แสดงข้อความถ้ามี error
+                    if (stats.error) {
+                        showToast(`ข้อมูลบางส่วนไม่สามารถโหลดได้: ${stats.error}`, 'warning', 3000);
+                    }
+                    
+                    return stats;
+                } else {
+                    throw new Error('ไม่ได้รับข้อมูลสถิติ');
+                }
+                
+            } catch (error) {
+                console.error('❌ Failed to load dashboard stats:', error);
+                
+                // แสดงค่า 0 และข้อความ error สำหรับแต่ละ stat
+                ['total-patients', 'alert-patients', 'today-appointments', 'high-iop-count'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.textContent = '0';
+                        element.style.color = 'var(--gray)';
+                    }
+                });
+                
+                showToast('ไม่สามารถโหลดสถิติได้ ข้อมูลอาจยังไม่พร้อม', 'warning');
+                return { totalPatients: 0, pendingAlerts: 0, todayAppointments: 0, highIOPCount: 0 };
+            }
+        }
+
+        // Animate number counting
+        function animateNumber(elementId, targetNumber) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const startNumber = 0;
+            const duration = 1500; // 1.5 seconds
+            const startTime = performance.now();
+            
+            function updateNumber(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Easing function
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const currentNumber = Math.floor(startNumber + (targetNumber - startNumber) * easeOut);
+                
+                element.textContent = currentNumber;
+                element.style.color = ''; // Reset color
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                } else {
+                    element.textContent = targetNumber;
+                }
+            }
+            
+            requestAnimationFrame(updateNumber);
+        }
+
+        // Load Recent Activity - ปรับปรุงให้แสดงข้อมูลจริงได้ดีขึ้น
+        async function loadRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            
+            try {
+                console.log('📝 Loading recent activity...');
+                const patients = await apiCall('/patients');
+                
+                if (patients && patients.length > 0) {
+                    const activities = patients.slice(0, 5).map((patient, index) => {
+                        const activityTypes = [
+                            {
+                                title: 'ผู้ป่วยใหม่ลงทะเบียน',
+                                description: `${patient.first_name} ${patient.last_name} - HN: ${patient.hn || 'ไม่ระบุ'}`,
+                                time: getTimeAgo(patient.registration_date)
+                            },
+                            {
+                                title: 'อัปเดตข้อมูลผู้ป่วย',
+                                description: `${patient.first_name} ${patient.last_name} - อายุ ${patient.age || 'ไม่ระบุ'} ปี`,
+                                time: getTimeAgo(patient.registration_date)
+                            }
+                        ];
+                        return activityTypes[index % 2];
+                    });
+
+                    container.innerHTML = activities.map(activity => `
+                        <div class="activity-item">
+                            <div class="activity-header">
+                                <div class="activity-title">${activity.title}</div>
+                                <div class="activity-time">${activity.time}</div>
+                            </div>
+                            <div class="activity-description">${activity.description}</div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-info-circle"></i>
+                            <p>ยังไม่มีข้อมูลผู้ป่วย</p>
+                            <small>เริ่มต้นด้วยการเพิ่มผู้ป่วยใหม่</small>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('❌ Failed to load recent activity:', error);
+                container.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>ไม่สามารถโหลดกิจกรรมล่าสุดได้</p>
+                        <small>กรุณาลองรีเฟรชหน้าเว็บ</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Alerts - ปรับให้รองรับ response structure จาก backend ใหม่
+        async function loadAlerts() {
+            const container = document.getElementById('alertsContainer');
+            
+            try {
+                console.log('🔔 Loading alerts...');
+                const alerts = await apiCall('/adherence-alerts?status=pending');
+                
+                if (alerts && alerts.length > 0) {
+                    container.innerHTML = alerts.map(alert => `
+                        <div class="alert-item alert-${getSeverityLevel(alert.alert_type || alert.severity)}" 
+                             onclick="resolveAlert('${alert.alert_id}')" 
+                             data-alert-id="${alert.alert_id}">
+                            <div class="alert-title">
+                                <i class="fas fa-${getAlertIcon(alert.alert_type)}"></i>
+                                <strong>${getAlertTitle(alert.alert_type)}</strong>
+                            </div>
+                            <div class="alert-detail">${alert.message || alert.alert_message}</div>
+                            <div class="alert-time">${formatDateTime(alert.created_at || alert.alert_date)}</div>
+                            ${alert.first_name ? `<div class="alert-patient">ผู้ป่วย: ${alert.first_name} ${alert.last_name || ''}</div>` : ''}
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <p>ไม่มีการแจ้งเตือน</p>
+                            <small>ทุกอย่างเป็นไปด้วยดี</small>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('❌ Failed to load alerts:', error);
+                container.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>ไม่สามารถโหลดการแจ้งเตือนได้</p>
+                        <small>อาจยังไม่มีข้อมูลในระบบ</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Upcoming Appointments - ปรับให้รองรับข้อมูลที่อาจไม่ครบ
+        async function loadUpcomingAppointments() {
+            const container = document.getElementById('appointmentsContainer');
+            
+            try {
+                console.log('📅 Loading appointments...');
+                const appointments = await apiCall('/appointments/upcoming?days=7');
+                
+                if (appointments && appointments.length > 0) {
+                    container.innerHTML = appointments.map(appointment => `
+                        <div class="appointment-item">
+                            <div class="appointment-patient">
+                                ${appointment.first_name || 'ไม่ระบุ'} ${appointment.last_name || ''}
+                            </div>
+                            <div class="appointment-details">
+                                <div><i class="fas fa-calendar"></i> ${formatDate(appointment.appointment_date)}</div>
+                                <div><i class="fas fa-clock"></i> ${appointment.appointment_time || 'ไม่ระบุ'}</div>
+                                <div><i class="fas fa-stethoscope"></i> ${appointment.appointment_type || 'ไม่ระบุ'}</div>
+                                <div><i class="fas fa-id-card"></i> HN: ${appointment.hn || 'ไม่ระบุ'}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-check"></i>
+                            <p>ไม่มีนัดหมายในสัปดาห์นี้</p>
+                            <small>ไม่มีการนัดหมายที่กำลังจะมาถึง</small>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('❌ Failed to load appointments:', error);
+                container.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>ไม่สามารถโหลดนัดหมายได้</p>
+                        <small>ข้อมูลนัดหมายยังไม่พร้อม</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Resolve Alert
+        async function resolveAlert(alertId) {
+            try {
+                const confirmResolve = confirm('ต้องการทำเครื่องหมายการแจ้งเตือนนี้เป็นแก้ไขแล้วหรือไม่?');
+                if (!confirmResolve) return;
+
+                await apiCall(`/adherence-alerts/${alertId}/resolve`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        resolutionNotes: 'แก้ไขจาก Dashboard'
+                    })
+                });
+
+                // Remove alert with animation
+                const alertElement = document.querySelector(`[data-alert-id="${alertId}"]`);
+                if (alertElement) {
+                    alertElement.style.opacity = '0';
+                    alertElement.style.transform = 'translateX(-100%)';
+                    setTimeout(() => {
+                        alertElement.remove();
+                        // Check if no more alerts
+                        const container = document.getElementById('alertsContainer');
+                        if (container.children.length === 0) {
+                            loadAlerts(); // Reload to show empty state
+                        }
+                    }, 300);
+                }
+
+                // Reload stats
+                await loadDashboardStats();
+                showToast('แก้ไขการแจ้งเตือนเรียบร้อยแล้ว', 'success');
+                
+            } catch (error) {
+                console.error('❌ Failed to resolve alert:', error);
+                showToast('ไม่สามารถแก้ไขการแจ้งเตือนได้: ' + error.message, 'error');
+            }
+        }
+
+        // Debug function to test all APIs - เพิ่ม endpoint ใหม่
+        async function runDebugTests() {
+            console.log('🔍 Starting comprehensive API debug tests...');
+            showToast('เริ่มการทดสอบ API...', 'info', 3000);
+            
+            const tests = [
+                { name: 'Connection Test', endpoint: '/test-connection' },
+                { name: 'Doctor Profile', endpoint: '/doctors/profile' },
+                { name: 'Dashboard Stats', endpoint: '/dashboard/stats' },
+                { name: 'Patients List', endpoint: '/patients' },
+                { name: 'Adherence Alerts', endpoint: '/adherence-alerts?status=pending' },
+                { name: 'Upcoming Appointments', endpoint: '/appointments/upcoming?days=7' },
+                { name: 'Database Tables', endpoint: '/debug/tables' },
+                { name: 'Data Summary', endpoint: '/debug/data-summary' }
+            ];
+            
+            let passedTests = 0;
+            let totalTests = tests.length;
+            
+            for (const test of tests) {
+                try {
+                    console.log(`\n🧪 Testing: ${test.name}`);
+                    const result = await apiCall(test.endpoint);
+                    console.log(`✅ ${test.name} - Success:`, result);
+                    passedTests++;
+                } catch (error) {
+                    console.error(`❌ ${test.name} - Failed:`, error.message);
+                }
+            }
+            
+            const resultMessage = `ทดสอบเสร็จสิ้น: ${passedTests}/${totalTests} ผ่าน`;
+            const resultType = passedTests >= (totalTests * 0.7) ? 'success' : 'warning'; // 70% pass rate
+            
+            showToast(resultMessage, resultType, 5000);
+            console.log(`🏁 Debug tests completed: ${passedTests}/${totalTests} passed`);
+        }
+
+        // Enhanced Dashboard Initialization
+        async function initializeDashboard() {
+            try {
+                console.log('🚀 Initializing dashboard...');
+                
+                if (!checkAuth()) {
+                    return;
+                }
+
+                showToast('กำลังโหลดข้อมูล...', 'info', 2000);
+
+                // Load data sequentially with better error handling
+                const loadPromises = [
+                    loadDoctorProfile().catch(e => {
+                        console.warn('Doctor profile failed:', e.message);
+                        return null;
+                    }),
+                    loadDashboardStats().catch(e => {
+                        console.warn('Dashboard stats failed:', e.message);
+                        return null;
+                    }),
+                    loadRecentActivity().catch(e => {
+                        console.warn('Recent activity failed:', e.message);
+                        return null;
+                    }),
+                    loadAlerts().catch(e => {
+                        console.warn('Alerts failed:', e.message);
+                        return null;
+                    }),
+                    loadUpcomingAppointments().catch(e => {
+                        console.warn('Appointments failed:', e.message);
+                        return null;
+                    })
+                ];
+
+                const results = await Promise.all(loadPromises);
+                const successCount = results.filter(r => r !== null).length;
+
+                updateCurrentTime();
+                setInterval(updateCurrentTime, 1000);
+                
+                console.log('✅ Dashboard initialization complete');
+                
+                if (successCount === results.length) {
+                    showToast('โหลดข้อมูลเสร็จสิ้น', 'success', 3000);
+                } else if (successCount > 0) {
+                    showToast(`โหลดข้อมูลสำเร็จบางส่วน (${successCount}/${results.length})`, 'warning', 4000);
+                } else {
+                    showToast('ไม่สามารถโหลดข้อมูลได้ กรุณาตรวจสอบการเชื่อมต่อ', 'error', 5000);
+                }
+                
+            } catch (error) {
+                console.error('❌ Critical dashboard initialization error:', error);
+                showToast('เกิดข้อผิดพลาดร้ายแรง: ' + error.message, 'error');
+            }
+        }
+
+        // Helper Functions
+        function updateCurrentTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: 'Asia/Bangkok'
+            };
+            document.getElementById('currentDateTime').textContent = 
+                now.toLocaleDateString('th-TH', options);
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return 'ไม่ระบุ';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('th-TH', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return 'ไม่ระบุ';
+            }
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'ไม่ระบุ';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('th-TH', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return 'ไม่ระบุ';
+            }
+        }
+
+        function getTimeAgo(dateString) {
+            if (!dateString) return 'ไม่ทราบ';
+            
+            try {
+                const now = new Date();
+                const past = new Date(dateString);
+                const diffInMinutes = Math.floor((now - past) / (1000 * 60));
+                
+                if (diffInMinutes < 1) return 'เมื่อสักครู่';
+                if (diffInMinutes < 60) return `${diffInMinutes} นาทีที่แล้ว`;
+                
+                const diffInHours = Math.floor(diffInMinutes / 60);
+                if (diffInHours < 24) return `${diffInHours} ชั่วโมงที่แล้ว`;
+                
+                const diffInDays = Math.floor(diffInHours / 24);
+                if (diffInDays < 30) return `${diffInDays} วันที่แล้ว`;
+                
+                const diffInMonths = Math.floor(diffInDays / 30);
+                return `${diffInMonths} เดือนที่แล้ว`;
+            } catch (e) {
+                return 'ไม่ทราบ';
+            }
+        }
+
+        function getSeverityLevel(alertType) {
+            if (!alertType) return 'low';
+            
+            const severity = alertType.toLowerCase();
+            if (severity.includes('high') || severity.includes('urgent') || severity.includes('critical')) {
+                return 'high';
+            } else if (severity.includes('medium') || severity.includes('moderate')) {
+                return 'medium';
+            }
+            return 'low';
+        }
+
+        function getAlertIcon(alertType) {
+            if (!alertType) return 'bell';
+            
+            const type = alertType.toLowerCase();
+            if (type.includes('medication') || type.includes('ยา')) return 'pills';
+            if (type.includes('appointment') || type.includes('นัด')) return 'calendar-times';
+            if (type.includes('iop') || type.includes('ความดัน')) return 'eye';
+            if (type.includes('emergency') || type.includes('ฉุกเฉิน')) return 'exclamation-triangle';
+            return 'bell';
+        }
+
+        function getAlertTitle(alertType) {
+            if (!alertType) return 'การแจ้งเตือน';
+            
+            const type = alertType.toLowerCase();
+            if (type.includes('medication') || type.includes('ยา')) return 'การใช้ยา';
+            if (type.includes('appointment') || type.includes('นัด')) return 'การนัดหมาย';
+            if (type.includes('iop') || type.includes('ความดัน')) return 'ความดันตา';
+            if (type.includes('emergency') || type.includes('ฉุกเฉิน')) return 'ฉุกเฉิน';
+            return 'การแจ้งเตือน';
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌟 Glaucoma Care Dashboard Starting...');
+            initializeDashboard();
+        });
+
+        // Global error handler
+        window.addEventListener('error', function(event) {
+            console.error('🚨 Global error:', event.error);
+            showToast('เกิดข้อผิดพลาดในระบบ กรุณารีเฟรชหน้าเว็บ', 'error');
+        });
+
+        // Unhandled promise rejection handler
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('🚨 Unhandled promise rejection:', event.reason);
+            showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล', 'error');
+        });
+
+        // Auto-refresh data every 5 minutes
+        setInterval(() => {
+            console.log('🔄 Auto-refreshing dashboard data...');
+            loadDashboardStats();
+            loadAlerts();
+            loadUpcomingAppointments();
+        }, 5 * 60 * 1000);
+
+        // Export functions for testing
+        if (typeof module !== 'undefined' && module.exports) {
+            module.exports = {
+                showToast,
+                apiCall,
+                loadDoctorProfile,
+                loadDashboardStats,
+                loadRecentActivity,
+                loadAlerts,
+                loadUpcomingAppointments,
+                formatDateTime,
+                formatDate,
+                getTimeAgo
+            };
+        }
+
+        function navigateToAppointments() {
+            console.log('🔄 Navigating to appointments...');
+            
+            // เพิ่ม loading effect
+            const appointmentCard = event.currentTarget;
+            appointmentCard.style.transform = 'scale(0.95)';
+            appointmentCard.style.transition = 'transform 0.2s ease';
+            
+            setTimeout(() => {
+                window.location.href = 'appointment-management.html';
+            }, 200);
+        }
+        class MedicationIntegration {
+            constructor() {
+                this.apiUrl = '/medication';
+                this.init();
+            }
+
+            async init() {
+                console.log('💊 Initializing Medication Integration...');
+                await this.loadMedicationData();
+                
+                // Auto refresh ทุก 2 นาที
+                setInterval(() => {
+                    this.loadMedicationData();
+                }, 2 * 60 * 1000);
+            }
+
+            async loadMedicationData() {
+                try {
+                    const today = new Date().toISOString().split('T')[0];
+                    
+                    // โหลดข้อมูลการแจ้งเตือนยา
+                    const alertsResult = await apiCall(`${this.apiUrl}/alerts?date=${today}&status=all`);
+                    const statsResult = await apiCall(`${this.apiUrl}/dashboard-stats`);
+                    
+                    if (alertsResult && alertsResult.success) {
+                        this.updateDashboardStats(alertsResult.summary);
+                        this.updateAlertsWidget(alertsResult.data);
+                        console.log('✅ Medication data loaded successfully');
+                    }
+                    
+                } catch (error) {
+                    console.error('❌ Error loading medication data:', error);
+                    // แสดงข้อมูลเริ่มต้นในกรณีที่ error
+                    this.updateDashboardStats({ overdue_count: 0, pending_count: 0, taken_count: 0 });
+                }
+            }
+
+            updateDashboardStats(summary) {
+                // อัปเดตการ์ด "การแจ้งเตือน" ในส่วน "ภาพรวมข้อมูลทั้งหมด"
+                const alertCountElement = document.getElementById('alert-patients');
+                if (alertCountElement) {
+                    const totalAlerts = (summary.overdue_count || 0) + (summary.pending_count || 0);
+                    animateNumber('alert-patients', totalAlerts);
+                }
+
+                // อัปเดต trend text ในการ์ดการแจ้งเตือน
+                const alertCard = document.querySelector('#alert-patients').closest('.stat-card');
+                if (alertCard) {
+                    const trendElement = alertCard.querySelector('.stat-trend span');
+                    const iconElement = alertCard.querySelector('.stat-trend i');
+                    
+                    if (trendElement && iconElement) {
+                        if (summary.overdue_count > 0) {
+                            trendElement.textContent = `มียาเลยเวลา ${summary.overdue_count} ครั้ง`;
+                            trendElement.parentElement.style.color = 'var(--danger)';
+                            iconElement.className = 'fas fa-exclamation-triangle';
+                        } else if (summary.pending_count > 0) {
+                            trendElement.textContent = `รอหยอดยา ${summary.pending_count} ครั้ง`;
+                            trendElement.parentElement.style.color = 'var(--warning)';
+                            iconElement.className = 'fas fa-clock';
+                        } else {
+                            trendElement.textContent = 'ทุกคนหยอดยาครบแล้ว';
+                            trendElement.parentElement.style.color = 'var(--success)';
+                            iconElement.className = 'fas fa-check-circle';
+                        }
+                    }
+                }
+
+                console.log('📊 Updated medication dashboard stats:', summary);
+            }
+
+            updateAlertsWidget(alertsData) {
+                // อัปเดต Widget "การแจ้งเตือนด่วน" ในส่วนขวาของหน้า
+                const alertsContainer = document.getElementById('alertsContainer');
+                if (!alertsContainer) return;
+
+                const allAlerts = [
+                    ...(alertsData.overdue || []),
+                    ...(alertsData.pending || [])
+                ];
+
+                if (allAlerts.length === 0) {
+                    alertsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-pills"></i>
+                            <p>ไม่มีการแจ้งเตือนยา</p>
+                            <small>ทุกคนหยอดยาตามกำหนดแล้ว</small>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // จัดเรียงตามความสำคัญ: overdue ก่อน, แล้วตาม patient name
+                allAlerts.sort((a, b) => {
+                    if (a.status === 'overdue' && b.status !== 'overdue') return -1;
+                    if (a.status !== 'overdue' && b.status === 'overdue') return 1;
+                    return a.patient_name.localeCompare(b.patient_name);
+                });
+
+                alertsContainer.innerHTML = allAlerts.map(alert => {
+                    const isOverdue = alert.status === 'overdue';
+                    const alertClass = isOverdue ? 'alert-high' : 'alert-medium';
+                    const alertIcon = isOverdue ? 'fas fa-exclamation-triangle' : 'fas fa-clock';
+                    const statusText = isOverdue ? 'เลยเวลาหยอดยา' : 'รอหยอดยา';
+                    const timeInfo = alert.scheduled_time ? ` เวลา ${alert.scheduled_time}` : '';
+
+                    return `
+                        <div class="alert-item ${alertClass}" onclick="medicationIntegration.showMedicationDetail('${alert.prescription_id}', '${alert.patient_id}')">
+                            <div class="alert-title">
+                                <i class="${alertIcon}"></i>
+                                <strong>${statusText}</strong>
+                            </div>
+                            <div class="alert-detail">
+                                <strong>${alert.patient_name}</strong> (HN: ${alert.hn_number || 'ไม่ระบุ'})
+                                <br>💊 ${alert.medication_name} ${alert.dosage || ''}
+                                ${alert.eye_selection ? `(${this.getEyeText(alert.eye_selection)})` : ''}
+                                ${timeInfo}
+                            </div>
+                            <div class="alert-time">${this.formatAlertTime(alert)}</div>
+                            <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
+                                <button onclick="event.stopPropagation(); medicationIntegration.quickMarkTaken('${alert.prescription_id}', '${alert.patient_id}')" 
+                                        style="background: var(--success); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">
+                                    ✓ หยอดแล้ว
+                                </button>
+                                <button onclick="event.stopPropagation(); medicationIntegration.quickSkip('${alert.prescription_id}', '${alert.patient_id}')"
+                                        style="background: var(--warning); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">
+                                    ⏭️ ข้าม
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                console.log('🔔 Updated alerts widget with medication data');
+            }
+
+            async showMedicationDetail(prescriptionId, patientId) {
+                // แสดงรายละเอียดเพิ่มเติมในป็อปอัพหรือ modal
+                try {
+                    const today = new Date().toISOString().split('T')[0];
+                    const result = await apiCall(`${this.apiUrl}/alerts?date=${today}&status=all`);
+                    
+                    if (result && result.success) {
+                        const allAlerts = [...(result.data.overdue || []), ...(result.data.pending || []), ...(result.data.taken || []), ...(result.data.skipped || [])];
+                        const alert = allAlerts.find(a => a.prescription_id === prescriptionId && a.patient_id === patientId);
+                        
+                        if (alert) {
+                            const detailMessage = `
+        ผู้ป่วย: ${alert.patient_name} (HN: ${alert.hn_number || 'ไม่ระบุ'})
+        ยา: ${alert.medication_name} ${alert.dosage || ''}
+        ความถี่: ${alert.frequency || 'ไม่ระบุ'}
+        ตำแหน่ง: ${alert.eye_selection ? this.getEyeText(alert.eye_selection) : 'ไม่ระบุ'}
+        เวลาที่กำหนด: ${alert.scheduled_time || 'ไม่ระบุ'}
+        สถานะ: ${this.getStatusText(alert.status)}
+        ${alert.special_instructions ? `คำแนะนำ: ${alert.special_instructions}` : ''}
+                            `;
+                            
+                            if (confirm(detailMessage + '\n\nต้องการบันทึกการหยอดยาหรือไม่?')) {
+                                await this.quickMarkTaken(prescriptionId, patientId);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error showing medication detail:', error);
+                    showToast('ไม่สามารถแสดงรายละเอียดได้', 'error');
+                }
+            }
+
+            async quickMarkTaken(prescriptionId, patientId) {
+                try {
+                    const result = await apiCall(`${this.apiUrl}/mark-taken`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            prescription_id: prescriptionId,
+                            patient_id: patientId,
+                            notes: 'บันทึกผ่าน Widget แจ้งเตือน'
+                        })
+                    });
+
+                    if (result && result.success) {
+                        showToast('บันทึกการหยอดยาเรียบร้อย', 'success');
+                        
+                        // รีเฟรชข้อมูล
+                        setTimeout(() => {
+                            this.loadMedicationData();
+                            loadDashboardStats();
+                        }, 1000);
+                    } else {
+                        throw new Error(result?.message || 'Failed to mark as taken');
+                    }
+
+                } catch (error) {
+                    console.error('Error marking medication as taken:', error);
+                    showToast('เกิดข้อผิดพลาดในการบันทึก', 'error');
+                }
+            }
+
+            async quickSkip(prescriptionId, patientId) {
+                const reason = prompt('กรุณาระบุเหตุผลในการข้ามยา (ไม่บังคับ):');
+                if (reason === null) return;
+
+                try {
+                    const result = await apiCall(`${this.apiUrl}/skip`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            prescription_id: prescriptionId,
+                            patient_id: patientId,
+                            reason: reason || 'ข้ามจาก Widget แจ้งเตือน'
+                        })
+                    });
+
+                    if (result && result.success) {
+                        showToast('บันทึกการข้ามยาเรียบร้อย', 'info');
+                        
+                        // รีเฟรชข้อมูล
+                        setTimeout(() => {
+                            this.loadMedicationData();
+                            loadDashboardStats();
+                        }, 1000);
+                    } else {
+                        throw new Error(result?.message || 'Failed to skip medication');
+                    }
+
+                } catch (error) {
+                    console.error('Error skipping medication:', error);
+                    showToast('เกิดข้อผิดพลาดในการบันทึก', 'error');
+                }
+            }
+
+            formatAlertTime(alert) {
+                const now = new Date();
+                
+                if (alert.status === 'overdue' && alert.scheduled_time) {
+                    const scheduledTime = new Date(`${new Date().toDateString()} ${alert.scheduled_time}`);
+                    const diffMinutes = Math.floor((now - scheduledTime) / (1000 * 60));
+                    
+                    if (diffMinutes < 60) {
+                        return `เลยเวลา ${diffMinutes} นาที`;
+                    } else {
+                        const diffHours = Math.floor(diffMinutes / 60);
+                        return `เลยเวลา ${diffHours} ชั่วโมง`;
+                    }
+                } else if (alert.scheduled_time) {
+                    return `กำหนดเวลา ${alert.scheduled_time}`;
+                }
+                
+                return 'วันนี้';
+            }
+
+            getEyeText(eyeSelection) {
+                const texts = {
+                    'left': 'ตาซ้าย',
+                    'right': 'ตาขวา',
+                    'both': 'ทั้งสองข้าง'
+                };
+                return texts[eyeSelection] || eyeSelection;
+            }
+
+            getStatusText(status) {
+                const texts = {
+                    'overdue': 'เลยเวลา',
+                    'pending': 'รอหยอด',
+                    'taken': 'หยอดแล้ว',
+                    'skipped': 'ข้ามแล้ว'
+                };
+                return texts[status] || 'ไม่ทราบ';
+            }
+        }
+
+        // อัปเดตฟังก์ชัน initializeDashboard เพื่อรวม medication integration
+        const originalInitializeDashboard = initializeDashboard;
+        initializeDashboard = async function() {
+            try {
+                // เรียกฟังก์ชันเดิมก่อน
+                await originalInitializeDashboard();
+                
+                // เริ่มต้น Medication Integration
+                window.medicationIntegration = new MedicationIntegration();
+                console.log('💊 Medication Integration initialized successfully');
+                
+            } catch (error) {
+                console.error('❌ Error initializing dashboard with medication integration:', error);
+                showToast('เกิดข้อผิดพลาดในการเริ่มต้นระบบ', 'error');
+            }
+        };
+
+        // อัปเดตฟังก์ชัน loadAlerts เดิมให้รองรับข้อมูลยา
+        const originalLoadAlerts = loadAlerts;
+        loadAlerts = async function() {
+            try {
+                // ถ้ามี medication integration แล้ว ไม่ต้องเรียก originalLoadAlerts
+                if (window.medicationIntegration) {
+                    console.log('💊 Using medication integration for alerts');
+                    return;
+                }
+                
+                // ถ้ายังไม่มี ให้ใช้ฟังก์ชันเดิม
+                await originalLoadAlerts();
+                
+            } catch (error) {
+                console.error('❌ Error in loadAlerts:', error);
+                // ในกรณีที่เกิด error ให้แสดง empty state
+                const container = document.getElementById('alertsContainer');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-info-circle"></i>
+                            <p>ไม่สามารถโหลดการแจ้งเตือนได้</p>
+                            <small>ระบบอาจยังไม่พร้อม</small>
+                        </div>
+                    `;
+                }
+            }
+        };
+
+        // อัปเดตฟังก์ชัน Debug Tests เพื่อรวม medication endpoints
+        const originalRunDebugTests = runDebugTests;
+        runDebugTests = async function() {
+            try {
+                // เรียกฟังก์ชันเดิม
+                await originalRunDebugTests();
+                
+                // เพิ่มการทดสอบ medication endpoints
+                console.log('\n🧪 Testing Medication Integration...');
+                showToast('ทดสอบระบบแจ้งเตือนยา...', 'info');
+                
+                const medicationTests = [
+                    { name: 'Medication Alerts', endpoint: '/medication/alerts?date=' + new Date().toISOString().split('T')[0] },
+                    { name: 'Medication Dashboard Stats', endpoint: '/medication/dashboard-stats' },
+                    { name: 'Follow-up Patients', endpoint: '/medication/follow-up-patients' }
+                ];
+                
+                let medicationPassed = 0;
+                
+                for (const test of medicationTests) {
+                    try {
+                        console.log(`💊 Testing: ${test.name}`);
+                        const result = await apiCall(test.endpoint);
+                        console.log(`✅ ${test.name} - Success:`, result);
+                        medicationPassed++;
+                    } catch (error) {
+                        console.error(`❌ ${test.name} - Failed:`, error.message);
+                    }
+                }
+                
+                const medicationResult = `Medication Tests: ${medicationPassed}/${medicationTests.length} passed`;
+                console.log(`🏁 ${medicationResult}`);
+                showToast(medicationResult, medicationPassed === medicationTests.length ? 'success' : 'warning');
+                
+            } catch (error) {
+                console.error('❌ Error in debug tests:', error);
+                showToast('การทดสอบล้มเหลว: ' + error.message, 'error');
+            }
+        };
+    </script>
+</body>
+</html>
